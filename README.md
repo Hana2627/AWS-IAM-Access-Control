@@ -146,3 +146,22 @@ TechnicalManagerAccess customer-managed policy defining S3 read-only access, res
 Policy Attached to Technical Managers Group
 
 ### 4.5 Reviewing Permissions
+
+
+I manually reviewed all three IAM groups to confirm that the correct users and customer-managed policies had been assigned.
+
+The table below summarises the expected permissions prior to testing.
+
+| Permission | Maths Specialist | English Specialist | Technical Manager |
+|---|---|---|---|
+| Read Maths content | Allow | Deny | Allow |
+| Modify Maths content | Allow | Deny | Deny |
+| Read English content | Deny | Allow | Allow |
+| Modify English content | Deny | Allow | Deny |
+| Launch, start, stop and reboot EC2 | Deny | Deny | Allow |
+| Terminate EC2 | Deny | Deny | Deny |
+| View CloudWatch metrics and alarms | Deny | Deny | Allow |
+| Create/update Tech-* alarms | Deny | Deny | Allow |
+| Delete alarms | Deny | Deny | Deny |
+| IAM administration | Deny | Deny | Deny |
+| Billing access | Deny | Deny | Deny |
