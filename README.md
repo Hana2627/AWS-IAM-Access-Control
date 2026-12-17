@@ -141,4 +141,8 @@ The Technical Manager can still launch new EC2 instances, potentially increasing
 
 TechnicalManagerAccess customer-managed policy defining S3 read-only access, restricted EC2 management and controlled CloudWatch permissions.
 
+<img width="1479" height="224" alt="Screenshot 2026-12-17 at 19 04 26" src="https://github.com/user-attachments/assets/58793a02-3686-41f4-8c17-19e96ea7ab7f" />
+
+Policy Attached to Technical Managers Group
+
 ### 4.5 Reviewing Permissions
