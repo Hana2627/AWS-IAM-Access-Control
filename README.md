@@ -77,6 +77,9 @@ I selected the account regional namespace to avoid naming conflicts and prevent 
 
 Public access was blocked on both buckets to prevent unauthorised public access to educational materials, whilst allowing authorised IAM users to access them.
 
+<img width="1147" height="413" alt="S3 Buckets created" src="https://github.com/user-attachments/assets/1ed2a245-73c7-4f46-bc73-a86d10529e0f" />
+
+Figure 3: Separate Maths and English content buckets created within the London region.
 
 ### 4.4 Creating and Assigning Policies
 
