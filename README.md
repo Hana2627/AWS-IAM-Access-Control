@@ -66,18 +66,24 @@ As the organisation expands, some users may belong to multiple groups and inheri
 
 <img width="1789" height="379" alt="Screenshot 2026-12-15 at 14 32 38" src="https://github.com/user-attachments/assets/a4726b26-aab9-43c8-b6f3-709e005cebfb" />
 
-### 4.3 Creating and Assigning Policies
 
-### 4.4 Reviewing Permissions
+### 4.3 Creating S3 Buckets
 
-## 5. Testing and Verification
+I created two separate S3 buckets for Maths and English educational content. This allows me to manage permissions independently and restrict each subject specialist's access to their own subject area.
 
-### 5.1 Testing Content Manager Permissions
+I chose London (eu-west-2) as the region to keep the stored educational data within the UK and reduce latency for the intended users. Keeping future EC2 instances and S3 buckets within the same region should also help reduce potential data transfer costs.
 
-### 5.2 Testing Technical Manager Permissions
+I selected the account regional namespace to avoid naming conflicts and prevent other AWS accounts from claiming my bucket names, even if the buckets are deleted.
 
-## 6. Security Considerations
+Public access was blocked on both buckets to prevent unauthorised public access to educational materials, whilst allowing authorised IAM users to access them.
 
-## 7. Challenges and Troubleshooting
 
-## 8. Conclusion and Lessons Learned
+### 4.4 Creating and Assigning Policies
+
+#### 4.4.1 EnglishContentAccess
+
+#### 4.4.2 MathsContentAccess
+
+#### 4.4.3 TechnicalManagerAccess
+
+### 4.5 Reviewing Permissions
