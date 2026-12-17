@@ -83,10 +83,62 @@ Figure 3: Separate Maths and English content buckets created within the London r
 
 ### 4.4 Creating and Assigning Policies
 
+I used customer-managed policies to tailor permissions to the specific requirements of each job role. Existing AWS-managed policies would have granted permissions beyond those needed for this scenario.
+
+I attached the policies to groups rather than individual users so that, as the organisation grows, permissions can be managed centrally. Any changes made to a policy will apply to all relevant group members, rather than having to update each user's permissions individually. This saves time, reduces administrative costs and helps maintain consistency.
+
+This approach follows the principle of least privilege by granting users only the permissions needed to carry out their duties, minimising the security risks associated with excessive access.
+
 #### 4.4.1 EnglishContentAccess
+
+I granted the English Content Specialist permission to list, read, upload, update and delete educational materials within the English S3 bucket. They do not require access to the Maths bucket, IAM administration or billing.
+
+I used ARNs within the JSON policy to restrict access to the English bucket and its contents. Two separate statements were used because listing the contents requires a bucket-level ARN, whereas reading, uploading and deleting files requires an object-level ARN.
+
+As no permissions have been granted for the Maths bucket, implicit deny applies.
+
+<img width="1445" height="557" alt="EnglishContentAccessPolicy" src="https://github.com/user-attachments/assets/4b695b89-bcc4-4210-aa57-56191615a656" />
+
+Figure 4: JSON policy restricting the English Content Specialist's permissions to the English S3 bucket.
+
+<img width="1484" height="299" alt="EnglishAttachedPolicy" src="https://github.com/user-attachments/assets/a4b3c1de-baa7-49be-a1d5-8e141dc737ed" />
+
+Figure 5: EnglishContentAccess customer-managed policy attached to the IAM group
 
 #### 4.4.2 MathsContentAccess
 
+For the Maths Content Specialist, I used the EnglishContentAccess policy as a template and changed the resource ARNs to reference the Maths S3 bucket instead.
+
+The permissions remained the same, allowing the specialist to list, read, upload, update and delete files within their own bucket. No permissions were granted to access the English bucket, maintaining the separation between the two subject areas.
+
+<img width="1491" height="627" alt="MathsContentAccessPolicy" src="https://github.com/user-attachments/assets/78f79eae-4f99-41da-8122-41754f99a82d" />
+
+Figure 6: JSON policy restricting the Maths Content Specialist's permissions to the Maths S3 bucket.
+
+<img width="1462" height="282" alt="MathsPolicyAttached" src="https://github.com/user-attachments/assets/da86380b-0b94-4a18-8751-c4c3e1fd409a" />
+
+Figure 7: MathsContentAccess customer-managed policy attached to the IAM group
+
+
 #### 4.4.3 TechnicalManagerAccess
+
+#### 4.4.3 TechnicalManagerAccess
+
+The Technical Manager was granted read-only access to both S3 buckets to assist with investigating technical faults and security issues. However, I did not want them to modify or delete educational content, as this could compromise the integrity of the materials and would go against the principle of least privilege.
+
+I granted the Technical Manager permissions to launch, view, start, stop and reboot EC2 instances. I deliberately excluded termination permissions, as permanently removing instances should remain the responsibility of the business owner. This reduces the risk of deliberate sabotage or accidental damage to the infrastructure.
+
+I also granted permissions to view CloudWatch metrics and alarms and create new technical alarms. However, AWS uses the same IAM action to create and update metric alarms. This presented a potential security risk, as unrestricted permissions could allow the Technical Manager to interfere with owner-managed security and billing alarms.
+
+To overcome this issue, I introduced a naming convention using the prefix `Tech-`. By using the wildcard `Tech-*` within the resource ARN, the Technical Manager can only create and update alarms with that prefix within the London region. No alarm deletion permissions were granted.
+
+An additional condition was included to prevent the configuration of automated alarm actions that could result in unauthorised changes to the infrastructure.
+The Technical Manager can still launch new EC2 instances, potentially increasing costs. In future, this could be addressed by restricting permissions to approved instance types and regions.
+
+<img width="1437" height="751" alt="TechnicalManagerAccessPolicy1" src="https://github.com/user-attachments/assets/c483fef1-3887-4f8f-ba0f-fea0d1544827" />
+
+<img width="1409" height="558" alt="TecnicalManagerAccessPolicy2" src="https://github.com/user-attachments/assets/6b49b54b-59aa-4de5-953b-60ce2fea8b9d" />
+
+TechnicalManagerAccess customer-managed policy defining S3 read-only access, restricted EC2 management and controlled CloudWatch permissions.
 
 ### 4.5 Reviewing Permissions
