@@ -120,21 +120,19 @@ Figure 6: JSON policy restricting the Maths Content Specialist's permissions to 
 Figure 7: MathsContentAccess customer-managed policy attached to the IAM group
 
 
-#### 4.4.3 TechnicalManagerAccess
+#### 4.4.3 Technical Manager Access
 
-#### 4.4.3 TechnicalManagerAccess
+I gave the Technical Manager read-only access to both S3 buckets so they could look into any technical problems or security issues. I didn't want them to be able to change or delete any of the educational files, as this could cause problems with the content. I wanted to stick to the principle of least privilege and only give them the access they actually needed.
 
-The Technical Manager was granted read-only access to both S3 buckets to assist with investigating technical faults and security issues. However, I did not want them to modify or delete educational content, as this could compromise the integrity of the materials and would go against the principle of least privilege.
+For EC2, I allowed them to view, launch, start, stop and reboot instances. I didn't give them permission to terminate instances, as I felt permanently deleting servers should remain under the control of the business owner. This helps prevent accidental or unauthorised removal of important resources.
 
-I granted the Technical Manager permissions to launch, view, start, stop and reboot EC2 instances. I deliberately excluded termination permissions, as permanently removing instances should remain the responsibility of the business owner. This reduces the risk of deliberate sabotage or accidental damage to the infrastructure.
+I also allowed the Technical Manager to view CloudWatch metrics and alarms and create new alarms for technical monitoring. However, I discovered that AWS uses the same permission for creating and updating metric alarms. This meant that simply allowing this action could also let them change alarms that I had set up as the owner, including those used for security and cost monitoring.
 
-I also granted permissions to view CloudWatch metrics and alarms and create new technical alarms. However, AWS uses the same IAM action to create and update metric alarms. This presented a potential security risk, as unrestricted permissions could allow the Technical Manager to interfere with owner-managed security and billing alarms.
+To get around this, I used a naming convention with the prefix `Tech-` for any alarms created by the Technical Manager. I then used the wildcard `Tech-*` in the resource ARN so that their permissions only applied to alarms with this prefix in the London region. I also made sure they couldn't delete alarms.
 
-To overcome this issue, I introduced a naming convention using the prefix `Tech-`. By using the wildcard `Tech-*` within the resource ARN, the Technical Manager can only create and update alarms with that prefix within the London region. No alarm deletion permissions were granted.
+I added another condition to prevent them from setting up automated alarm actions that could trigger changes to other resources.
 
-An additional condition was included to prevent the configuration of automated alarm actions that could result in unauthorised changes to the infrastructure.
-The Technical Manager can still launch new EC2 instances, potentially increasing costs. In future, this could be addressed by restricting permissions to approved instance types and regions.
-
+One thing I haven't restricted yet is the type of EC2 instances they can launch. This means they could potentially launch expensive instances and increase costs. This is something I could look at tightening up in future by restricting the allowed instance types and regions.
 <img width="1437" height="751" alt="TechnicalManagerAccessPolicy1" src="https://github.com/user-attachments/assets/c483fef1-3887-4f8f-ba0f-fea0d1544827" />
 
 <img width="1409" height="558" alt="TecnicalManagerAccessPolicy2" src="https://github.com/user-attachments/assets/6b49b54b-59aa-4de5-953b-60ce2fea8b9d" />
@@ -165,3 +163,34 @@ The table below summarises the expected permissions prior to testing.
 | Delete alarms | Deny | Deny | Deny |
 | IAM administration | Deny | Deny | Deny |
 | Billing access | Deny | Deny | Deny |
+
+### 5.2.1 Testing Technical Manager – EC2 Permissions
+
+<img width="1715" height="737" alt="Screenshot 2026-12-21 at 10 03 50" src="https://github.com/user-attachments/assets/d311620b-1236-4d6f-bf4f-a2808ebc8566" />
+
+I used the AWS IAM Policy Simulator to test the permissions assigned to TechnicalManager1.
+
+As expected, the Technical Manager was allowed to view, launch, start, stop and reboot EC2 instances.
+
+When I expanded RunInstances, I could see that permissions had been granted for all five resource types displayed by the simulator.
+
+TerminateInstances returned an implicit deny. This is because I deliberately left this action out of the policy rather than explicitly denying it.
+
+The simulation results matched the permissions I intended to give the Technical Manager, following the principle of least privilege. These permissions were tested through simulation rather than launching actual EC2 instances.
+
+<img width="1777" height="720" alt="TM-S3-Maths-Test" src="https://github.com/user-attachments/assets/96997b04-dc46-48df-b57a-ec1fb6b54f11" />
+
+<img width="1792" height="753" alt="TM-S3-Eng-Test" src="https://github.com/user-attachments/assets/4c79c976-4ae5-45fd-9b20-80deeb3c82af" />
+
+I then used the IAM Policy Simulator to test the S3 permissions for the Technical Manager.
+
+Unlike the EC2 tests, I had to enter the ARNs for the Maths and English buckets. For ListBucket, I used the ARN of the bucket itself, whereas for the other three actions, I had to specify an object within the bucket.
+
+As expected, the Technical Manager was able to list and read the contents of both buckets but was not allowed to upload, overwrite or delete any of the content.
+
+Both PutObject and DeleteObject returned an implicit deny as I had deliberately left these actions out of the policy.
+
+This was what I wanted to achieve as the Technical Manager needs to be able to access the content when investigating technical issues but has no reason to make changes to the educational materials themselves.
+
+
+
