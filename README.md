@@ -143,6 +143,11 @@ TechnicalManagerAccess customer-managed policy defining S3 read-only access, res
 
 Policy Attached to Technical Managers Group
 
+<img width="1471" height="555" alt="TM Read Permissions" src="https://github.com/user-attachments/assets/49527144-35d5-4b96-9123-f62838d808a8" />
+
+
+I also decided to give the Technical Manager read-only access to IAM so they could investigate any issues users were having with their permissions. I did not want them to be able to change permissions or assign themselves additional privileges as this could lead to privilege escalation. Any changes to user permissions would therefore remain the responsibility of the business owner.
+
 ### 4.5 Reviewing Permissions
 
 
@@ -192,5 +197,19 @@ Both PutObject and DeleteObject returned an implicit deny as I had deliberately 
 
 This was what I wanted to achieve as the Technical Manager needs to be able to access the content when investigating technical issues but has no reason to make changes to the educational materials themselves.
 
+<img width="1787" height="747" alt="TM_Alarms_permissions_test" src="https://github.com/user-attachments/assets/7729eb9c-41d8-408c-94c6-d5cf904cb86f" />
 
 
+<img width="1733" height="761" alt="TM Owner Alarms Test" src="https://github.com/user-attachments/assets/b31573aa-7693-4ba5-9e62-bca7742a7ede" />
+
+<img width="1658" height="755" alt="TM Cloudwatch PutMetric Test" src="https://github.com/user-attachments/assets/e88e7029-77da-4ec3-89d1-73475e039ab7" />
+
+The CloudWatch permissions required a bit more testing as I had introduced both a naming restriction and a condition within the policy.
+
+I initially tested an alarm called Tech-CPU-High, which allowed me to create or update the alarm through the simulator. I then changed the name to Owner-Security-Alarm and ran the same test again. This time PutMetricAlarm returned an implicit deny, showing that the wildcard I had used in the ARN was working as intended.
+
+For my final test, I changed the name back to Tech-CPU-High but this time added a condition value which would represent an automated action to stop an EC2 instance. Despite having the correct alarm name, PutMetricAlarm was denied.
+
+I also noticed during testing that GetMetricStatistics had been denied. After going back to check my JSON policy, I realised that this permission had not been included. As I had already granted GetMetricData, I decided not to add further permissions without a need for them.
+
+All three tests were carried out using the Policy Simulator rather than creating actual alarms.
